@@ -144,3 +144,49 @@ $manager = new PaymentManager(
     new EnvFeePayerResolver()
 );
 ```
+
+---
+
+## 🔌 Adding a Custom Gateway
+
+We've provided 4 examples (`StripeGateway`, `PayPalGateway`, `RazorpayGateway`, `PayUGateway`), but integrating **any** new payment provider is incredibly easy. 
+
+Just create a class that implements `GatewayInterface` and map the provider's API to the 4 required methods.
+
+```php
+use Eweaver\PaymentRouter\Contracts\GatewayInterface;
+use Eweaver\PaymentRouter\DTO\PaymentRequest;
+
+class CryptoGateway implements GatewayInterface
+{
+    public function charge(PaymentRequest $request): string
+    {
+        // 1. Send API request to your crypto provider...
+        // 2. Return the transaction ID
+        return 'crypto_tx_987654321';
+    }
+
+    public function refund(string $transactionId, float $amount): bool
+    {
+        // Hit refund endpoint
+        return true; 
+    }
+
+    public function getStatus(string $transactionId): string
+    {
+        // Fetch status from API
+        return 'success'; 
+    }
+
+    public function waitForCompletion(string $transactionId, int $timeoutSeconds = 30): string
+    {
+        // Implementation for webhook polling or sleeping
+        return 'success';
+    }
+}
+
+// Register it with the manager!
+$manager->registerGateway('crypto', new CryptoGateway());
+
+// Now you can use 'crypto' as your gatewayName in any PaymentRequest!
+```
