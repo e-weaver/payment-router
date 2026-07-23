@@ -109,3 +109,38 @@ if ($response->status === 'pending') {
     exit;
 }
 ```
+
+---
+
+## 🛠️ Extending the Package (Custom Logic)
+
+While we provide `.env` based resolvers out of the box (`EnvAccountResolver`, `EnvFeeCalculator`, etc.), this package is built on strict **SOLID principles**. 
+
+You are not locked into `.env`! If you need to route payments based on database lookups, geographical locations, or complex user attributes, simply implement the contract and inject your own class:
+
+```php
+use Eweaver\PaymentRouter\Contracts\FeeCalculatorInterface;
+use Eweaver\PaymentRouter\DTO\PaymentRequest;
+
+class DatabaseLocationFeeCalculator implements FeeCalculatorInterface
+{
+    public function calculateFee(PaymentRequest $request): float
+    {
+        // Example: Fetch fees from a database based on the user's location
+        $userLocation = DB::query("SELECT country FROM users WHERE role = ?", [$request->userRole]);
+        
+        if ($userLocation === 'IN') {
+            return $request->amount * 0.02; // 2% for India
+        }
+        
+        return $request->amount * 0.05; // 5% International
+    }
+}
+
+// Inject YOUR custom logic instead of the Env classes!
+$manager = new PaymentManager(
+    new EnvAccountResolver(),
+    new DatabaseLocationFeeCalculator(), // <-- Injected Custom Logic
+    new EnvFeePayerResolver()
+);
+```
