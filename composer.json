@@ -1,0 +1,21 @@
+{
+    "name": "e-weaver/payment-router",
+    "description": "A SOLID payment gateway routing package.",
+    "type": "library",
+    "require": {
+        "php": ">=7.4.0",
+        "vlucas/phpdotenv": "^5.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Eweaver\\PaymentRouter\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "e-weaver",
+            "email": "developer@eweaver.in"
+        }
+    ],
+    "minimum-stability": "stable"
+}
